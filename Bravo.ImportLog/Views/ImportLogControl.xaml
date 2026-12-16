@@ -1,0 +1,80 @@
+﻿<UserControl x:Class="Bravo.ImportLog.Views.ImportLogControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="450" d:DesignWidth="900">
+    <Grid Margin="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Источник импорта -->
+        <Border Grid.Row="0" Background="#F3F4F6" Padding="8" CornerRadius="4" Margin="0,0,0,8">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="Источник: " FontWeight="SemiBold"/>
+                <TextBlock Text="{Binding CurrentSource.FileName, FallbackValue='—'}" Margin="0,0,16,0"/>
+
+                <TextBlock Text="Формат: " FontWeight="SemiBold"/>
+                <TextBlock Text="{Binding CurrentSource.Format, FallbackValue='—'}" Margin="0,0,16,0"/>
+
+                <TextBlock Text="Пакет: " FontWeight="SemiBold"/>
+                <TextBlock Text="{Binding CurrentSource.PackageKey, FallbackValue='—'}" Margin="0,0,16,0"/>
+
+                <TextBlock Text="Время: " FontWeight="SemiBold"/>
+                <TextBlock Text="{Binding CurrentSource.ImportedAt, StringFormat='dd.MM.yyyy HH:mm:ss', FallbackValue='—'}"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Сводка -->
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,8">
+            <TextBlock Text="Всего: " FontWeight="SemiBold"/>
+            <TextBlock Text="{Binding TotalCount}" Margin="0,0,16,0"/>
+
+            <TextBlock Text="Успешно: " Foreground="Green" FontWeight="SemiBold"/>
+            <TextBlock Text="{Binding SuccessCount}" Margin="0,0,16,0"/>
+
+            <TextBlock Text="Предупреждения: " Foreground="DarkOrange" FontWeight="SemiBold"/>
+            <TextBlock Text="{Binding WarningCount}" Margin="0,0,16,0"/>
+
+            <TextBlock Text="Ошибки: " Foreground="Red" FontWeight="SemiBold"/>
+            <TextBlock Text="{Binding ErrorCount}"/>
+        </StackPanel>
+
+        <!-- Таблица строк -->
+        <DataGrid Grid.Row="2"
+                  ItemsSource="{Binding CurrentRows}"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  CanUserAddRows="False"
+                  SelectionMode="Single"
+                  AlternationCount="2">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Строка" Binding="{Binding RowNumber}" Width="70"/>
+                <DataGridTextColumn Header="ID чека" Binding="{Binding ReceiptUniqueId}" Width="160"/>
+                <DataGridTextColumn Header="Статус" Binding="{Binding Status}" Width="110"/>
+                <DataGridTextColumn Header="Сообщение" Binding="{Binding Message}" Width="*"/>
+                <DataGridTextColumn Header="Время" Binding="{Binding ProcessedAt, StringFormat='HH:mm:ss'}" Width="80"/>
+            </DataGrid.Columns>
+
+            <DataGrid.RowStyle>
+                <Style TargetType="DataGridRow">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Status}" Value="Success">
+                            <Setter Property="Background" Value="#E8F5E9"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Status}" Value="Warning">
+                            <Setter Property="Background" Value="#FFF8E1"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Status}" Value="Error">
+                            <Setter Property="Background" Value="#FFEBEE"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </DataGrid.RowStyle>
+        </DataGrid>
+    </Grid>
+</UserControl>
