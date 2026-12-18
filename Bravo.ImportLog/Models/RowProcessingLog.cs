@@ -24,6 +24,16 @@ public class RowProcessingLog : INotifyPropertyChanged
     // Уникальный ID чека (из п.2)
     public string? ReceiptUniqueId { get; set; }
 
+    /// <summary>Сокращённый ID чека для компактного отображения в таблицах.</summary>
+    public string ReceiptIdShort
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(ReceiptUniqueId)) return "—";
+            return ReceiptUniqueId.Length <= 18 ? ReceiptUniqueId : ReceiptUniqueId[..12] + "…";
+        }
+    }
+
     // Превью исходной строки (для отладки)
     public string? RawRowPreview { get; set; }
 
@@ -36,8 +46,21 @@ public class RowProcessingLog : INotifyPropertyChanged
             if (_status == value) return;
             _status = value;
             OnPropertyChanged();
+            OnPropertyChanged(nameof(StatusDisplay));
         }
     }
+
+    /// <summary>
+    /// Понятное пользователю представление статуса строки.
+    /// </summary>
+    public string StatusDisplay => Status switch
+    {
+        RowProcessingStatus.Success => "Загружено",
+        RowProcessingStatus.Warning => "Загружено (предупреждение)",
+        RowProcessingStatus.Skipped => "Пропущено (дубликат)",
+        RowProcessingStatus.Error => "Отклонено",
+        _ => Status.ToString()
+    };
 
     public string Message
     {

@@ -118,6 +118,18 @@ public class ImportLogService : INotifyPropertyChanged
         CancellationToken ct = default)
         => LogRowAsync(row, RowProcessingStatus.Warning, message, receiptId, raw, ct);
 
+    /// <summary>
+    /// Строка пропущена без сохранения в БД (дубликат чека).
+    /// Используется для корректного расчёта показателя «Пропущено» в отчёте (п.5).
+    /// </summary>
+    public Task<RowProcessingLog> SkippedAsync(
+        int row,
+        string message = "Дубликат чека — запись пропущена",
+        string? receiptId = null,
+        string? raw = null,
+        CancellationToken ct = default)
+        => LogRowAsync(row, RowProcessingStatus.Skipped, message, receiptId, raw, ct);
+
     public Task<RowProcessingLog> ErrorAsync(
         int row,
         string message,
@@ -155,6 +167,11 @@ public class ImportLogService : INotifyPropertyChanged
         get { lock (_sync) return CurrentRows.Count(r => r.Status == RowProcessingStatus.Warning); }
     }
 
+    public int SkippedCount
+    {
+        get { lock (_sync) return CurrentRows.Count(r => r.Status == RowProcessingStatus.Skipped); }
+    }
+
     public int ErrorCount
     {
         get { lock (_sync) return CurrentRows.Count(r => r.Status == RowProcessingStatus.Error); }
@@ -165,6 +182,7 @@ public class ImportLogService : INotifyPropertyChanged
         OnPropertyChanged(nameof(TotalCount));
         OnPropertyChanged(nameof(SuccessCount));
         OnPropertyChanged(nameof(WarningCount));
+        OnPropertyChanged(nameof(SkippedCount));
         OnPropertyChanged(nameof(ErrorCount));
     }
 

@@ -40,7 +40,10 @@
             <TextBlock Text="Предупреждения: " Foreground="DarkOrange" FontWeight="SemiBold"/>
             <TextBlock Text="{Binding WarningCount}" Margin="0,0,16,0"/>
 
-            <TextBlock Text="Ошибки: " Foreground="Red" FontWeight="SemiBold"/>
+            <TextBlock Text="Пропущено: " Foreground="#1A5FB4" FontWeight="SemiBold"/>
+            <TextBlock Text="{Binding SkippedCount}" Margin="0,0,16,0"/>
+
+            <TextBlock Text="Отклонено: " Foreground="Red" FontWeight="SemiBold"/>
             <TextBlock Text="{Binding ErrorCount}"/>
         </StackPanel>
 
@@ -53,11 +56,11 @@
                   SelectionMode="Single"
                   AlternationCount="2">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Строка" Binding="{Binding RowNumber}" Width="70"/>
-                <DataGridTextColumn Header="ID чека" Binding="{Binding ReceiptUniqueId}" Width="160"/>
-                <DataGridTextColumn Header="Статус" Binding="{Binding Status}" Width="110"/>
+                <DataGridTextColumn Header="Строка" Binding="{Binding RowNumber}" Width="64"/>
+                <DataGridTextColumn Header="ID чека" Binding="{Binding ReceiptIdShort}" Width="150"/>
+                <DataGridTextColumn Header="Статус" Binding="{Binding StatusDisplay}" Width="190"/>
                 <DataGridTextColumn Header="Сообщение" Binding="{Binding Message}" Width="*"/>
-                <DataGridTextColumn Header="Время" Binding="{Binding ProcessedAt, StringFormat='HH:mm:ss'}" Width="80"/>
+                <DataGridTextColumn Header="Время" Binding="{Binding ProcessedAt, StringFormat='HH:mm:ss'}" Width="76"/>
             </DataGrid.Columns>
 
             <DataGrid.RowStyle>
@@ -68,6 +71,9 @@
                         </DataTrigger>
                         <DataTrigger Binding="{Binding Status}" Value="Warning">
                             <Setter Property="Background" Value="#FFF8E1"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Status}" Value="Skipped">
+                            <Setter Property="Background" Value="#EAF2FB"/>
                         </DataTrigger>
                         <DataTrigger Binding="{Binding Status}" Value="Error">
                             <Setter Property="Background" Value="#FFEBEE"/>
